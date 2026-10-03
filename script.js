@@ -20,8 +20,8 @@ async function solve() {
         if (!response.ok)
             throw new Error(`Error (${response.status}) ${response.statusText}`);
 
-        const text = await response.text();
-        const decrypted = await decrypt(text, pwd);
+        const bytes = await response.bytes();
+        const decrypted = await decrypt(bytes, pwd);
 
         writeToIFrame(decrypted);
     } catch (error) {
@@ -29,11 +29,41 @@ async function solve() {
     }
 }
 
+function iframeLoaded() {
+    console.log('load happened');
+
+}
 function writeToIFrame(what) {
     iframe.style.background = 'white';
-    iframe.contentDocument.open();
-    iframe.contentDocument.write(what);
-    iframe.contentDocument.close();
+
+    const doc = iframe.contentDocument;
+    doc.open();
+    doc.write(what);
+    doc.close();
+
+    doc.querySelectorAll('img[data-rel]').forEach((e) => handleHTMLImage(e));
+}
+async function handleHTMLImage(e) {
+    const t = e.dataset.rel;
+    pkg = t.substring(t.indexOf('@') + 1, t.indexOf('&'));
+    pwd = t.substring(t.indexOf('&') + 1, t.length);
+
+    console.log('Handling image', pkg);
+
+    try {
+        const response = await fetch('/src/' + pkg);
+
+        if (!response.ok)
+            throw new Error(`Error (${response.status}) ${response.statusText}`);
+
+        const bytes = await response.bytes();
+        const decrypted = await decrypt_raw(bytes, pwd);
+
+        e.src = URL.createObjectURL(new Blob([decrypted], { type: 'image/jpeg' }))
+
+    } catch (error) {
+        console.warn('Failed to load image', pkg, error);
+    }
 }
 
 async function deriveKey(password, salt) {
@@ -69,11 +99,14 @@ async function encrypt(plaintext, password) {
     return combined.toBase64();
 }
 
-async function decrypt(base64, password) {
-    const combinedBuffer = Uint8Array.fromBase64(base64);
-    const salt = combinedBuffer.subarray(0, 16);
-    const iv = combinedBuffer.subarray(16, 28);
-    const ciphertext = combinedBuffer.subarray(28);
+async function decrypt(bytes, password) {
+    const raw = await decrypt_raw(bytes, password);
+    return new TextDecoder().decode(raw);
+}
+async function decrypt_raw(bytes, password) {
+    const salt = bytes.subarray(0, 16);
+    const iv = bytes.subarray(16, 28);
+    const ciphertext = bytes.subarray(28);
 
     const key = await deriveKey(password, salt);
     const decrypted = await crypto.subtle.decrypt(
@@ -81,8 +114,7 @@ async function decrypt(base64, password) {
         key,
         ciphertext
     );
-
-    return new TextDecoder().decode(decrypted);
+    return decrypted;
 }
 
 async function sha256(input) {
