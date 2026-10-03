@@ -9,6 +9,8 @@ const pwdField = document.getElementById('pwd');
 const iframe = document.getElementById("viewport");
 
 async function solve() {
+    document.getElementById('content').classList.add('transformed');
+
     try {
         const pkg = await pkgToHash(pkgField.value);
         const pwd = pwdField.value;
@@ -28,11 +30,10 @@ async function solve() {
 }
 
 function writeToIFrame(what) {
-    if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage(what, "*");
-    }
-    else
-        throw new Error("Failed to establish connection with iframe!");
+    iframe.style.background = 'white';
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(what);
+    iframe.contentDocument.close();
 }
 
 async function deriveKey(password, salt) {
