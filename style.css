@@ -1,0 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Cascadia+Mono:ital,wght@0,200..700;1,200..700&family=Sixtyfour&display=swap');
+
+*, ::after, ::before {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --background: #161616;
+    --background-100: hsl(from var(--background) h s calc(l * 2));
+    --background-200: hsl(from var(--background) h s calc(l * 3));
+    --background-300: hsl(from var(--background) h s calc(l * 5));
+    --background-400: hsl(from var(--background) h s calc(l * 7));
+    --background-500: hsl(from var(--background) h s calc(l * 10));
+    --background-600: hsl(from var(--background) h s calc(l * 14));
+    --primary: #8cff00;
+    --primary-100: hsl(from var(--primary) h s calc(l * 1.12));
+    --primary-200: hsl(from var(--primary) h s calc(l * 1.3));
+    --primary-300: hsl(from var(--primary) h s calc(l * 1.5));
+    --primary-400: hsl(from var(--primary) h s calc(l * 1.7));
+    --primary-500: hsl(from var(--primary) h s calc(l * 1.9));
+}
+
+html, body {
+    background: var(--background);
+    font-family: 'Cascadia Mono', 'Courier New', Courier, monospace;
+    font-size: 1em;
+}
+
+body {
+    font-size: 1rem;
+}
+
+header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--background-200);
+}
+
+header h1 {
+    font-size: 3rem;
+    font-family: 'Sixtyfour', 'Cascadia Mono', 'Courier New', Courier, monospace;
+    color: var(--primary);
+    text-align: center;
+    margin: 2rem 0 3rem;
+}
+
+.input-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.input-container label {
+    font-size: 1rem;
+    color: var(--background-300);
+    font-weight: bold;
+}
+
+.input-container :is(input, button) {
+    height: 30px;
+    width: 320px;
+    outline: 0;
+    background: var(--background-100);
+    border: 1px solid var(--background-200);
+    border-radius: 4px;
+    color: var(--background-500);
+    font-size: 1rem;
+    padding: 2px 6px;
+}
+
+.input-container :is(input, button):hover {
+    border-color: var(--background-300);
+}
+
+.input-container button {
+    width: auto;
+    padding: 2px 2rem;
+    color: var(--primary);
+    cursor: pointer;
+}
+
+#content {
+    display: flex;
+    flex-direction: column;
+    width: 100dvw;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+#viewport-wrapper {
+    flex-grow: 1;
+    width: 100%;
+}
+
+#viewport {
+    width: 100%;
+    height: 100%;
+}

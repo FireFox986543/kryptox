@@ -6,25 +6,33 @@ const hashPepper2 = "0H4Ch1cKnV0Ln3k.";
 const pkgField = document.getElementById('pkg');
 const pwdField = document.getElementById('pwd');
 
-async function solve() {
-    const pkg = await pkgToHash(pkgField.value);
-    const pwd = pwdField.value;
+const iframe = document.getElementById("viewport");
 
+async function solve() {
     try {
-        var response = await fetch('/src/' + pkg + ".sec");
+        const pkg = await pkgToHash(pkgField.value);
+        const pwd = pwdField.value;
+
+        const response = await fetch('/src/' + pkg + ".sec");
 
         if (!response.ok)
             throw new Error(`Error (${response.status}) ${response.statusText}`);
 
-        var text = await response.text();
+        const text = await response.text();
+        const decrypted = await decrypt(text, pwd);
 
-        var decrypted = await decrypt(text, pwd);
-        console.log(decrypted);
-
-        document.write(decrypted);
+        writeToIFrame(decrypted);
     } catch (error) {
         alert(error);
     }
+}
+
+function writeToIFrame(what) {
+    if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage(what, "*");
+    }
+    else
+        throw new Error("Failed to establish connection with iframe!");
 }
 
 async function deriveKey(password, salt) {
