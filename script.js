@@ -12,18 +12,25 @@ async function solve() {
     document.getElementById('content').classList.add('transformed');
 
     try {
-        const pkg = await pkgToHash(pkgField.value);
+        let pkgS = pkgField.value;
+        let isImage = false;
+
+        if (pkgS.startsWith('@')) {
+            isImage = true
+            pkgS = pkgS.substring(1, pkgS.length);
+        }
+
+        const pkg = await pkgToHash(pkgS);
         const pwd = pwdField.value;
 
-        const response = await fetch('/src/' + pkg + ".sec");
+        const decrypted = await fetchPKG(pkg, pwd, !isImage);
 
-        if (!response.ok)
-            throw new Error(`Error (${response.status}) ${response.statusText}`);
-
-        const bytes = await response.bytes();
-        const decrypted = await decrypt(bytes, pwd);
-
-        writeToIFrame(decrypted);
+        if (isImage) {
+            const url = getImageUrl(decrypted);
+            writeToIFrame(createImageContext(url));
+        }
+        else
+            writeToIFrame(decrypted);
     } catch (error) {
         alert(error);
     }
@@ -51,19 +58,34 @@ async function handleHTMLImage(e) {
     console.log('Handling image', pkg);
 
     try {
-        const response = await fetch('/src/' + pkg);
-
-        if (!response.ok)
-            throw new Error(`Error (${response.status}) ${response.statusText}`);
-
-        const bytes = await response.bytes();
-        const decrypted = await decrypt_raw(bytes, pwd);
-
-        e.src = URL.createObjectURL(new Blob([decrypted], { type: 'image/jpeg' }))
-
+        const decrypted = await fetchPKG(pkg, pwd, false);
+        e.src = getImageUrl(decrypted);
     } catch (error) {
         console.warn('Failed to load image', pkg, error);
     }
+}
+async function fetchPKG(pkg, pwd, text = false) {
+    if (!pkg.endsWith('.sec'))
+        pkg += '.sec';
+
+    const response = await fetch('/src/' + pkg);
+
+    if (!response.ok)
+        throw new Error(`Error (${response.status}) ${response.statusText}`);
+
+    const bytes = await response.bytes();
+    const decrypted = await decrypt_raw(bytes, pwd);
+
+    if (text)
+        return new TextDecoder().decode(decrypted);
+    else
+        return decrypted;
+}
+function getImageUrl(decrypted) {
+    return URL.createObjectURL(new Blob([decrypted], { type: 'image/jpeg' }))
+}
+function createImageContext(url) {
+    return `<body style="padding: 0; margin:0; background: black"><div style="width: calc(100vw - 40px); height: calc(100vh - 40px); background: url(${url}); background-size: contain; background-position: center center; background-repeat: no-repeat; margin: 20px"></div></body>`
 }
 
 async function deriveKey(password, salt) {
