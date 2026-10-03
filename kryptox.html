@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kRYPTOX</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="content">
+        <header>
+            <h1>kRYPTOX</h1>
+            <div class="input-container">
+                <label for="pkg">PKG</label>
+                <input id="pkg"></input>
+                <div style="margin-right: 1rem;"></div>
+                <label for="pwd">PWD</label>
+                <input type="text" id="pwd">
+                <div style="margin-right: 1rem;"></div>
+                <button type="button" onclick="solve()">SLV</button>
+            </div>
+        </header>
+        <div id="viewport-wrapper"><iframe src="about:blank" frameborder="0" id="viewport"></iframe></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
