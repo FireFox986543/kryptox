@@ -1,5 +1,7 @@
 const enc = new TextEncoder();
 
+const endpoint = "https://kryptox-cdn.puszedli.workers.dev/";
+
 const hashPepper = "_BorsMentaf1ng";
 const hashPepper2 = "0H4Ch1cKnV0Ln3k.";
 
@@ -68,7 +70,7 @@ async function fetchPKG(pkg, pwd, text = false) {
     if (!pkg.endsWith('.sec'))
         pkg += '.sec';
 
-    const response = await fetch('/src/' + pkg);
+    const response = await fetch(endpoint + 'src/' + pkg);
 
     if (!response.ok)
         throw new Error(`Error (${response.status}) ${response.statusText}`);
