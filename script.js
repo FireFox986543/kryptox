@@ -37,6 +37,24 @@ async function solve() {
         alert(error);
     }
 }
+async function download() {
+    try {
+        let pkgS = pkgField.value;
+
+        if (pkgS.startsWith('@')) {
+            pkgS = pkgS.substring(1, pkgS.length);
+        }
+
+        const pkg = await pkgToHash(pkgS);
+        const pwd = pwdField.value;
+
+        const decrypted = await fetchPKG(pkg, pwd, false);
+
+        downloadFile(decrypted, pkgS + '.usec', 'application/octet-stream');
+    } catch (error) {
+        alert(error);
+    }
+}
 
 function iframeLoaded() {
     console.log('load happened');
@@ -161,4 +179,19 @@ async function pkgToHash(pkg) {
     const manyHashHexy = new Uint8Array(manyHash).toHex();
 
     return await sha256(pkg + hashPepper + manyHashHexy);
+}
+
+// CREDIT: https://coreui.io/answers/how-to-download-a-file-in-javascript/
+function downloadFile(data, filename, type = 'text/plain') {
+    const blob = new Blob([data], { type })
+    const url = URL.createObjectURL(blob)
+
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
 }

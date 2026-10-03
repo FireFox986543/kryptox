@@ -87,6 +87,7 @@ header h1 {
     border-radius: 4px;
     color: var(--background-500);
     font-size: 1rem;
+    font-weight: bold;
     padding: 2px 6px;
 }
 
@@ -99,6 +100,10 @@ header h1 {
     padding: 2px 2rem;
     color: var(--primary);
     cursor: pointer;
+}
+
+.input-container .dnl-btn {
+    color: #ff3321;
 }
 
 #content {
