@@ -1,0 +1,9 @@
+name: Count Code
+on: [workflow_dispatch]
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Count total lines
+        run: find . -name ".git" -prune -o -type f -print | xargs wc -l | tail -n 1
